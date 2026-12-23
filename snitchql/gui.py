@@ -584,6 +584,7 @@ class Pane(QWidget):
         self.sql_btn = QPushButton("SQL")
         self.cols_btn = QPushButton("Columns")
         self.import_btn = QPushButton("Import")
+        self.idx_btn = QPushButton("Index")
         self.schema_lbl = QLabel("")
         self.path_lbl = QLabel("")           # full path under the db name
         self.path_lbl.setStyleSheet("color: #888; font-size: 10px;")
@@ -595,6 +596,7 @@ class Pane(QWidget):
         bar.addWidget(self.blob_btn)
         bar.addWidget(self.sql_btn)
         bar.addWidget(self.cols_btn)
+        bar.addWidget(self.idx_btn)
         bar.addWidget(self.import_btn)
         bar.addWidget(self.export_csv)
         bar.addWidget(self.export_json)
@@ -654,6 +656,7 @@ class Pane(QWidget):
         self.sql_btn.clicked.connect(self.show_sql)
         self.cols_btn.clicked.connect(self.show_columns)
         self.import_btn.clicked.connect(self.on_import)
+        self.idx_btn.clicked.connect(self.on_index_tools)
         self.filter_edit.textChanged.connect(self._on_quick_typed)
 
         self._all_rows = []   # full decoded rows (== self.table.rows)
@@ -1060,6 +1063,19 @@ class Pane(QWidget):
         none_btn.clicked.connect(lambda: [list_w.item(i).setCheckState(
             Qt.CheckState.Unchecked) for i in range(list_w.count())])
         close_btn.clicked.connect(apply)
+        dlg.exec()
+
+    # ---- index tools (verify / repair / rebuild) ----
+    def on_index_tools(self):
+        """Open the Index Tools dialog (Verify / Repair / Rebuild).
+
+        Verify decodes the sibling .idx natively with the reversed DBISAM v4
+        leaf format and cross-checks every entry against this .dat. Repair /
+        Rebuild delegate to dbsys (engine-backed).
+        """
+        from snitchql.index_tools_dialog import IndexToolsDialog
+        dat = Path(self.path) if self.path else None
+        dlg = IndexToolsDialog(self, dat_path=dat)
         dlg.exec()
 
     # ---- loading via dialog ----

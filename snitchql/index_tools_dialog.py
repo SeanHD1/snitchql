@@ -56,7 +56,7 @@ class IndexToolsDialog(QDialog):
 
         # action buttons
         acts = QHBoxLayout()
-        self.verify_btn = QPushButton("Verify (native, partial)")
+        self.verify_btn = QPushButton("Verify (native)")
         self.verify_engine_btn = QPushButton("Verify (engine, full)")
         self.repair_btn = QPushButton("Repair (dbsys)")
         self.rebuild_btn = QPushButton("Rebuild (dbsys)")
@@ -127,10 +127,18 @@ class IndexToolsDialog(QDialog):
             return
         self.append(f"Overall: {res.overall}  (rows={res.nrows})")
         for name, info in sorted(res.indexes.items()):
-            cov = info.get('coverage', 0)
+            self.append(f"  • {name}:")
+            self.append(f"      blocks={info['blocks']}  entries={info['entries']}  "
+                        f"live={info['live']}  dangling={info['dangling']}")
+            if info.get('key_checked'):
+                self.append(f"      key matches .dat: {info['key_ok']}/{info['key_checked']}")
+            if info.get('expected'):
+                self.append(f"      coverage: {info['expected'] - info['missing']}"
+                            f"/{info['expected']} live rows "
+                            f"({info['missing']} missing)")
             note = info.get('note', '')
-            self.append(f"  • {name}: recovered {info['matches']} entries "
-                        f"(coverage {cov:.2%}) {note}")
+            if note:
+                self.append(f"      note: {note}")
         for n in res.notes:
             self.append(f"  ! {n}")
         self.append("— Verify complete —")
